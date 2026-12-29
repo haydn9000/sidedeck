@@ -22,9 +22,17 @@ secrets.*
 .DS_Store
 Thumbs.db
 
-# Factory firmware backup (scripts/flash_backup.py)
+# Memory dumps and flash backups: they can hold Wi-Fi passwords and tokens. Only the packed art is ours to share
 flash_chunks/
-es3c35p_factory.bin
+*.bin
+!/art/*.bin
+*.dump
+*.dmp
+
+# Network recordings, and copies of the history
+*.pcap
+*.pcapng
+*.bundle
 
 # Local hardware design files
 hardware/
