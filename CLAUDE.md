@@ -28,7 +28,7 @@ building is a feature (clock, weather, radio, voice notes, to-dos, games). The l
 - `lib/board`: vendor display and touch drivers. Don't refactor. Our changes are marked `Sidedeck`
 
 ## Rules
-- The project is open source (MIT). Never commit hardware design files. Read `THIRD_PARTY.md` before distributing a binary. Keep the documentation neutral: what is true and how things work.
+- The project is open source (MIT). The case is on Printables under CC BY-NC-SA 4.0 (link in the README): don't commit its files here, the licences differ. Read `THIRD_PARTY.md` before distributing a binary. Keep the documentation neutral: what is true and how things work.
 - Work on one feature at a time, on a branch, with small Conventional Commits (`feat:`, `fix:`, `docs:`).
 - A feature is done when it builds, tests pass, and the user has confirmed it on the real board. Never claim hardware behaviour you haven't seen.
 
