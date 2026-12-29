@@ -71,7 +71,9 @@ class Car:
 
 
 def steel(c, top=1.7, low=.35):
-    f = lambda k: tuple(min(255, int(v * k + (k > 1) * 24)) for v in c)
+    def f(k):
+        return tuple(min(255, int(v * k + (k > 1) * 24)) for v in c)
+
     return [(0, f(top)), (.16, f(1.15)), (.55, c), (.8, f(.6)), (1, f(low))]
 
 
@@ -101,9 +103,11 @@ def box(color, sign):
         c.rect(x, 3, 1.4, 19.5, tuple(int(v * .5) for v in color))
     c.rect(20, 8, 22, 9, (14, 14, 30), 1)
     if sign == 0:  # an arrow of light
-        for i in range(3): c.lamp(23 + i * 6, 11.6, 3.6, 1.8, (0, 229, 255))
+        for i in range(3):
+            c.lamp(23 + i * 6, 11.6, 3.6, 1.8, (0, 229, 255))
     elif sign == 1:
-        for i in range(4): c.lamp(23 + i * 4.4, 15.5 - i * 1.6, 2.6, 1 + i * 1.6, (255, 60, 150))
+        for i in range(4):
+            c.lamp(23 + i * 4.4, 15.5 - i * 1.6, 2.6, 1 + i * 1.6, (255, 60, 150))
     else:
         c.lamp(24, 10, 5, 5, (252, 238, 10), 2.5), c.lamp(31, 11, 8, 1, (252, 238, 10)), c.lamp(31, 13.4, 5, 1, (252, 238, 10))
     c.wheels(8, 14, 48, 54)
@@ -120,7 +124,8 @@ def tank():
     for i in range(12):
         x, y, r = 15 + c.r.random() * 30, 10.4 + c.r.random() * 3.6, .35 + c.r.random() * .5
         c.rect(x, y, r * 2, r * 2, (190, 255, 200), r)
-    for x in (10, 29, 49): c.rect(x, 3.6, 1.6, 18.6, (52, 58, 84))
+    for x in (10, 29, 49):
+        c.rect(x, 3.6, 1.6, 18.6, (52, 58, 84))
     c.rect(26, 1.6, 8, 2.8, (110, 120, 150), 1)
     c.wheels(8, 14, 46, 52)
     return c.done()
@@ -134,11 +139,13 @@ def reactor():
     for r, col in ((10, (40, 14, 80)), (8.6, (150, 40, 255)), (6.2, (210, 120, 255)), (3.4, (255, 235, 255))):
         m = c.shape(lambda d: d.ellipse([(33 - r) * K, (16 - r) * K, (33 + r) * K, (16 + r) * K], 255))
         c.im.paste(col + (255,), (0, 0), m)
-        if r < 10: c.light.paste(tuple(v // 2 for v in col), (0, 0), m)
+        if r < 10:
+            c.light.paste(tuple(v // 2 for v in col), (0, 0), m)
     for a in range(4):  # the cage around it
         x = 23.6 + a * 6.2
         c.rect(x, 6 + abs(a - 1.5) * 1.6, .9, 20 - abs(a - 1.5) * 3.2, (34, 30, 60))
-    for x in (8, 53): c.lamp(x, 20, 6, 1.2, (255, 60, 150)), c.lamp(x, 22.6, 4, 1.2, (0, 229, 255))
+    for x in (8, 53):
+        c.lamp(x, 20, 6, 1.2, (255, 60, 150)), c.lamp(x, 22.6, 4, 1.2, (0, 229, 255))
     c.wheels(9, 15, 24, 43, 52, 58)
     return c.done()
 
@@ -154,7 +161,8 @@ def bullet(nose):
     end = 50 if nose else 66
     c.rect(3, 5.4, end - 3, 4.6, (12, 14, 34), 1.6)
     c.lamp(4.4, 6.4, end - 6, 2.4, (170, 236, 255), 1)
-    for x in range(12, end - 4, 9): c.rect(x, 6.2, .8, 3, (12, 14, 34))
+    for x in range(12, end - 4, 9):
+        c.rect(x, 6.2, .8, 3, (12, 14, 34))
     c.lamp(0, 12.6, 80 if nose else 70, 1.1, (255, 46, 136))
     c.lamp(0, 18.8, 84 if nose else 70, 1, (0, 200, 255))
     return c.done()
@@ -163,8 +171,10 @@ def bullet(nose):
 def decker(nose):
     c = Car(80 if nose else 72, 36)
     green = (24, 112, 108)
-    if nose: c.body(lambda d: d.polygon([(1 * K, 31 * K), (1 * K, 3 * K), (62 * K, 3 * K), (72 * K, 7 * K), (78 * K, 20 * K), (79 * K, 31 * K)], 255), steel(green))
-    else: c.body(lambda d: d.rounded_rectangle([1 * K, 3 * K, 71 * K, 31 * K], 2 * K, 255), steel(green))
+    if nose:
+        c.body(lambda d: d.polygon([(1 * K, 31 * K), (1 * K, 3 * K), (62 * K, 3 * K), (72 * K, 7 * K), (78 * K, 20 * K), (79 * K, 31 * K)], 255), steel(green))
+    else:
+        c.body(lambda d: d.rounded_rectangle([1 * K, 3 * K, 71 * K, 31 * K], 2 * K, 255), steel(green))
     c.windows(5, 6.6, 7 if nose else 8, 6.4, 6.6, 1.8)
     c.windows(5, 18.6, 7 if nose else 8, 6.4, 6.2, 1.8, (255, 190, 120))
     c.lamp(1, 15.4, 74 if nose else 70, .9, (252, 238, 10))
@@ -183,7 +193,8 @@ def tram():
     c.body(lambda d: d.rounded_rectangle([3 * K, 8 * K, 57 * K, 29 * K], 3 * K, 255), steel((168, 40, 58)))
     c.windows(7, 10.6, 5, 7.4, 7.6, 2.1, (255, 208, 120), .7)
     c.rect(3, 20.6, 54, 1, (244, 206, 130)), c.rect(3, 26.4, 54, .8, (244, 206, 130))
-    for i in range(6): c.lamp(8 + i * 8.6, 4.6, 1.5, 1.8, (255, 120, 60) if i % 2 else (255, 214, 110), .7)  # paper lanterns
+    for i in range(6):
+        c.lamp(8 + i * 8.6, 4.6, 1.5, 1.8, (255, 120, 60) if i % 2 else (255, 214, 110), .7)  # paper lanterns
     c.lamp(54, 22.6, 2.8, 2.8, (255, 246, 200), 1.4)
     c.wheels(16, 24, 38, 46)
     return c.done()
@@ -196,7 +207,8 @@ def cart():
     c.lamp(20.4, 10, 6, 4.4, (150, 235, 255), .6)
     c.lamp(21.6, 5.4, 3, 2.6, (255, 130, 20), 1)
     d = ImageDraw.Draw(c.im)
-    for a, b in (((6, 17), (4, 9)), ((4, 9), (12, 4))): d.line([a[0] * K, a[1] * K, b[0] * K, b[1] * K], (150, 156, 180, 255), int(1.7 * K))  # its arm
+    for a, b in (((6, 17), (4, 9)), ((4, 9), (12, 4))):
+        d.line([a[0] * K, a[1] * K, b[0] * K, b[1] * K], (150, 156, 180, 255), int(1.7 * K))  # its arm
     c.rect(11, 3, 3.4, 4, (90, 96, 120), .6), c.lamp(12, 6.6, 1.4, 1.4, (120, 220, 255), .6)
     c.lamp(30, 17.6, 2, 2, (255, 250, 210), 1)
     c.wheels(8, 26)
@@ -232,7 +244,8 @@ if len(sys.argv) > 1:
     sheet, x, y = Image.new("RGB", (330, 150), (44, 26, 70)), 4, 4
     for c, a in [old[6]] + everything[8:21]:
         rgb = np.stack([(c >> 11) << 3, (c >> 5 & 63) << 2, (c & 31) << 3], 2).astype(np.uint8)
-        if x + c.shape[1] > 326: x, y = 4, y + 37
+        if x + c.shape[1] > 326:
+            x, y = 4, y + 37
         sheet.paste(Image.fromarray(rgb), (x, y + 34 - c.shape[0]), Image.fromarray(a))
         x += c.shape[1] + 4
     sheet.resize((1320, 600), Image.NEAREST).save(sys.argv[1])

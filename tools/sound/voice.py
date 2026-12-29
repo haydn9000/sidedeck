@@ -91,7 +91,9 @@ def intro(words=None):
     t = np.arange(n) / rate
     r = np.random.default_rng(7)
     dry, wet = np.zeros(n), np.zeros(n)
-    at = lambda s: int(s * rate)
+
+    def at(s):
+        return int(s * rate)
 
     # Before the drop: noise and a chord rise together, chopped faster and faster
     k = np.clip(t / drop, 0, 1)
