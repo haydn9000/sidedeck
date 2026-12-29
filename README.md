@@ -2,12 +2,14 @@
 
 A small cyberpunk city for your desk or the restaurant table, with games, table tools and a look at the radio signals around you. The sky follows your real weather and time of day, and every building does something.
 
+![Sidedeck leaning on its handle on a desk, with the pixel-art city on its screen](docs/device.jpg)
+
 ![Three Sidedeck screens: the city at night, the racing game Neon Drive, and the Signals page](docs/showcase.jpg)
 
 **Status:** beta. Everything described here is built, but not all of it has been fully tested on the real board yet. Still to do before 1.0:
 - Measure real battery life, and check the battery level against a meter
 - Check the tuner against an instrument, and the scanners against a phone
-- A build guide and photos
+- A build guide
 
 Not planned for 1.0: Bluetooth connections, updates over Wi-Fi, accounts.
 
@@ -145,10 +147,14 @@ Don't hold BOOT while you switch the power on: that starts the chip's flashing m
 "Off" is deep sleep, so it uses a little power. For storage, put a slide switch on the battery's red wire. The battery only charges while that switch is on.
 
 ## Hardware
+![Sidedeck with its handle up, standing upright, and from the back](docs/device-views.jpg)
+
 - LCDwiki / Hosyond ES3C35P (ESP32-S3, 3.5" touchscreen)
 - Speaker, 3.7 V LiPo and a FAT32 microSD card (the card is needed for MP3s and voice notes)
 - **Use a LiPo cell with its own protection circuit** (most ready-made packs with a plug have one, under the yellow tape). The board has a charger but no protection against a short circuit or a cell that runs empty. The software turns the device off at 3.4 V, but asleep it still uses a little, so switch it off completely for storage. Check the plug's polarity: the board has no protection against that either.
-- A case. If you make your own, give BOOT a proper button, because it is the power button.
+- A case. The one in the photos is 3D-printed, and its design is not part of this repository. If you make your own, give BOOT a proper button, because it is the power button.
+
+The battery, speaker and switch are optional: it runs from USB-C without any wiring. The [wiring guide](docs/wiring/README.md) shows how to connect them.
 
 ## Quick start
 1. Install VS Code with the PlatformIO extension.

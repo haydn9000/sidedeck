@@ -24,6 +24,7 @@ building is a feature (clock, weather, radio, voice notes, to-dos, games). The l
 - `src/dev.*`: USB test link, only in the `dev` build. Never ship that build
 - `lib/fonts`: made by `tools/make_fonts.py` and `tools/make_symbols.py`, don't edit by hand. `lib/core`: alarm and game rules, the stored `forecast`, calculator, timers and dates (`timing`), the synth (`synth`), the voice (`speech`), the light on the back (`glow`), charging (`charge`, `battery`). No Arduino or LVGL includes, so it tests on a PC
 - `lib/city`: draws the city, characters, coin, dice (`die`), cards, the ice blocks (`ice`), and the pictures of Neon Drive and Sky Raid (`neon`). No Arduino, so `tools/art/preview.cpp` shows it on a PC. `art/`: the packed pictures, explained in `tools/art/README.md`
+- `docs/wiring`: battery, switch and speaker, with the Fritzing file. Keep it true when the hardware changes
 - `lib/board`: vendor display and touch drivers. Don't refactor. Our changes are marked `Sidedeck`
 
 ## Rules

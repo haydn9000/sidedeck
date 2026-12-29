@@ -34,6 +34,7 @@ Without `lib/aacdec` the radio still plays MP3.
 | Qwen-Image-Edit-2509, with Qwen2.5-VL-7B and the Qwen-Image-Lightning LoRA: changes to our own pictures | - | Apache-2.0, each |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voice `af_heart`: spoke the lines in `art/voice.bin` | 1.0 | Apache-2.0 |
 | kokoro-onnx, and espeak-ng inside it, run by `tools/sound/voice.py` | 0.7.0 | MIT, and GPL-3.0 |
+| [Fritzing](https://fritzing.org), for the diagrams in `docs/wiring`. The parts in them are our own drawings | 1.0.1 | GPL-3.0 (the program) |
 | Unity, for the tests | 2.6.1 | MIT |
 
 ## Our own work
