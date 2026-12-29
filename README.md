@@ -4,6 +4,8 @@ A small cyberpunk city for your desk or the restaurant table, with games, table 
 
 ![Sidedeck leaning on its handle on a desk, with the pixel-art city on its screen](docs/device.jpg)
 
+**Build your own:** [print the case](https://www.printables.com/model/1987816-sidedeck-cyberdeck-case-for-es3c35p-35-esp32-s3-to), [install the software](#quick-start), and [add a battery and speaker](docs/wiring/README.md) if you like.
+
 ![Three Sidedeck screens: the city at night, the racing game Neon Drive, and the Signals page](docs/showcase.jpg)
 
 **Status:** beta. Everything described here is built, but not all of it has been fully tested on the real board yet. Still to do before 1.0:
@@ -152,7 +154,7 @@ Don't hold BOOT while you switch the power on: that starts the chip's flashing m
 - LCDwiki / Hosyond ES3C35P (ESP32-S3, 3.5" touchscreen)
 - Speaker, 3.7 V LiPo and a FAT32 microSD card (the card is needed for MP3s and voice notes)
 - **Use a LiPo cell with its own protection circuit** (most ready-made packs with a plug have one, under the yellow tape). The board has a charger but no protection against a short circuit or a cell that runs empty. The software turns the device off at 3.4 V, but asleep it still uses a little, so switch it off completely for storage. Check the plug's polarity: the board has no protection against that either.
-- A case. The one in the photos is 3D-printed, and its design is not part of this repository. If you make your own, give BOOT a proper button, because it is the power button.
+- A case. The 3D files of the one in the photos are free on [Printables](https://www.printables.com/model/1987816-sidedeck-cyberdeck-case-for-es3c35p-35-esp32-s3-to), with the list of screws and inserts it needs. If you design your own, give BOOT a proper button, because it is the power button.
 
 The battery, speaker and switch are optional: it runs from USB-C without any wiring. The [wiring guide](docs/wiring/README.md) shows how to connect them.
 
@@ -184,7 +186,7 @@ It shows up to 60 lights. Tap a star to keep a light at the top; the key at the 
 Your Wi-Fi password, Home Assistant token, to-dos, countdowns and settings stay in the device's flash, and voice notes stay on the SD card. Neither is encrypted. It contacts [Open-Meteo](https://open-meteo.com) with your city's position, internet time servers, the radio stations you play, and your Home Assistant server. The token is only as safe as your network when the address starts with `http://`. The setup page is only open while its code is on the screen.
 
 ## Licence
-The software is open source under the [MIT licence](LICENSE). Parts made by others keep their own licences, see [Credits](#credits).
+The software is open source under the [MIT licence](LICENSE). Parts made by others keep their own licences, see [Credits](#credits). The case files on Printables have a different licence, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): share and remix them with credit and under the same licence, but don't sell the files or prints.
 
 ## Credits
 Weather data by [Open-Meteo](https://open-meteo.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Built with [LVGL](https://lvgl.io), the Arduino core for ESP32, and fonts based on Orbitron, Rajdhani and Font Awesome. The pictures and the voice were made with AI. Everything used, with its licence, is in [THIRD_PARTY.md](THIRD_PARTY.md).

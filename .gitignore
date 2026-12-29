@@ -34,7 +34,7 @@ flash_chunks/
 *.pcapng
 *.bundle
 
-# Local hardware design files
+# The case files are on Printables, under their own licence
 hardware/
 *.f3d
 *.f3z
