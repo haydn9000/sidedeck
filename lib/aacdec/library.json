@@ -11,8 +11,7 @@
       "-Wno-narrowing",
       "-DAAC_PLUS",
       "-DOSCL_IMPORT_REF=",
-      "-DOSCL_EXPORT_REF=",
-      "'-DOSCL_UNUSED_ARG(x)=(void)(x)'"
+      "-DOSCL_EXPORT_REF="
     ]
   }
 }

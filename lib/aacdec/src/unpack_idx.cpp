@@ -340,7 +340,7 @@ void unpack_idx(
     const Int mod = pHuffCodebook->mod;
     const Int off = pHuffCodebook->off;
 
-    OSCL_UNUSED_ARG(pInputStream);
+    (void)pInputStream;  // Sidedeck: was a macro, whose brackets broke the build on Linux
 
 
     if (pHuffCodebook->dim == DIMENSION_4)

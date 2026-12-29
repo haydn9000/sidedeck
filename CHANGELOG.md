@@ -89,6 +89,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions: [SemVer](https
 - Lists and pages that are too long now scroll.
 
 ### Fixed
+- The project builds on Linux. One compiler setting for the AAC decoder broke there.
 - On the battery page, the ~ in front of an estimate looked like a dash, and a long estimate ran into its label.
 - Lying down, the text under the QR code in Passwords ran into the Back key.
 - Capture stops soon after you tap Stop, and skips fewer frames. The screen took nearly all of the processor, so the recording fell behind; now the screen slows down while it records.
