@@ -582,6 +582,7 @@ void weather()
     }
     char s[64];
     snprintf(s, sizeof s, "%d", deg(w.temp));
+    title("DATA: OPEN-METEO.COM", sw - 12, 40, 10, mix(a, 0xFFFFFF, .5f), Align::Right);  // its licence asks for this credit
     glitch(s, 24, 64, 44, 0xFFFFFF);
     text("\xC2\xB0", 30 + titleWidth(s, 44), 56, 28, 0xFFFFFF);
     const int tx = tall() ? 24 : 216, ty = tall() ? 126 : 60, tw = sw - tx - 12;
@@ -598,7 +599,6 @@ void weather()
         from += s;
     }
     text(from.c_str(), tx, ty + 76, 16, 0xFFFFFF, Align::Left, tw);
-    text("Data: Open-Meteo.com, CC BY 4.0", tx, ty + 96, 16, 0xFFFFFF, Align::Left, tw);  // the licence asks for this credit
     const auto [mn, mx] = std::minmax_element(w.hourTemp, w.hourTemp + 8);
     for (int i = 0; i < 8; ++i) {
         const int step = tall() ? 37 : 56, bw = step - 8, hgt = 34 + (w.hourTemp[i] - *mn) * (tall() ? 110 : 56) / std::max(1, *mx - *mn), x = 16 + i * step, y = sh - 24 - hgt;
