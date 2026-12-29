@@ -2,6 +2,8 @@
 
 A small cyberpunk city for your desk or the restaurant table, with games, table tools and a look at the radio signals around you. The sky follows your real weather and time of day, and every building does something.
 
+![Three Sidedeck screens: the city at night, the racing game Neon Drive, and the Signals page](docs/showcase.jpg)
+
 **Status:** early development. See the [roadmap](docs/ROADMAP.md).
 
 Five tabs along the bottom take you everywhere. Tap one, or sweep sideways. A tap on the billboard opens what it shows. What you never use can be hidden: tap **Hide** in Settings, then go through the tabs.
