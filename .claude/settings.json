@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": ["Bash(pio run)", "Bash(pio test -e native)", "Bash(git status)", "Bash(git diff:*)"],
+    "ask": ["Bash(pio run -t upload:*)", "Bash(git push:*)"],
+    "deny": ["Bash(pio run -t erase:*)", "Read(./es3c35p_factory.bin)", "Read(./secrets.h)"]
+  }
+}

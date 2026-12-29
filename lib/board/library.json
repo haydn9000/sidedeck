@@ -1,0 +1,1 @@
+{"name":"board","version":"0.1.0","description":"ES3C35P display and touch drivers (Espressif/LCDwiki example code)","frameworks":"arduino","platforms":"espressif32"}

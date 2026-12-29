@@ -1,0 +1,110 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com). Versions: [SemVer](https://semver.org).
+
+## [Unreleased]
+### Added
+- The Weather page names the source of its data, Open-Meteo.
+- Capture, a new Signals tool: records the Wi-Fi traffic on a chosen channel to the SD card as a `.pcap` you can open in Wireshark. It keeps management and data frames (enough for a WPA handshake), counts the handshake frames it sees, and shows the frame count, size and any frames dropped when the card can't keep up. A **Files** key lists the recordings already on the card with their sizes; pick one and tap Delete to remove it.
+- Network: scans more common ports (web, SSH, mail, printing, remote access, router management) and each open door now shows what is listening behind it (the service banner, e.g. the web or SSH server and its version), not just that the door is open.
+- Reset, on the System page: puts screen, sound, sleep, hidden tiles and game settings back to their defaults. Wi-Fi, city, alarm, to-dos, favorites and scores stay.
+- "Dim after sunset" in Settings: the screen gets darker with the daylight, over half an hour, and brighter again at sunrise. It needs your city, and says so until it has one. The flashlight stays at full light.
+- Every game keeps score: best time in Solitaire, Minefield, Sudoku (for each level), Pixel Code and Power Grid, fewest tries in Code Breaker, fastest hand in Quick Draw, and how often you beat the computer. It shows on the game's tile and when a game ends. A time with hints doesn't count.
+- A pause key in every game, with how to play, a new game and settings. Fast games pause by themselves when you leave or something rings, and count down before they go on. A game you leave is still there when you come back.
+- Checkers, Reversi, Four in a Row, Dots and Boxes, Puck Storm, Neon Rally and Light Trails can all be played alone, against an easy, normal or hard computer.
+- Solitaire deals only games that can be won, has a Hint key, and tells when a game is lost.
+- Neon Drive: the car turns its nose into bends and when you steer. Three shields instead of one hit, cells that mend them, and more points for close passes in a row.
+- Ice Breaker: a new wall on each of seven levels, and four things to catch: a wide paddle, more balls, slow motion and a life.
+- Roof Hopper has chips to collect, and Data Worm a golden bonus that doesn't wait. Both forgive a tap or turn that comes a moment late.
+- Minefield never needs a guess, and a tap on a finished number opens what is left around it.
+- Neon Merge glides, and can undo one move. Data Drop gives a moment to push a block into place.
+- To-dos can be written, changed and deleted on the device, with a keyboard on the screen.
+- Lights: turns the lights of your own Home Assistant on and off. Favorites come first, and the rest is sorted by name or by what is on.
+- Apps, games, tools and signals you don't use can be hidden, with the Hide key in Settings.
+- Radio plays AAC and HE-AAC stations too, not only MP3.
+- Network shows the name of each device that tells one, and which one is the router.
+- A list of all stations and songs in Radio, with stars for favorites, which come first. The star is also on the listening page. Stations of your own can come from `radio.txt` on the SD card.
+- Six time tools: timer of any length, stopwatch with laps, focus, workout, countdown to a date, and breathing.
+- A voice for timers, alarms, workouts, focus, breathing, low battery, plugging USB in and out, turning off, new records and coin tosses. It can be turned off in the settings.
+- Voice notes have a player: pause, skip, a bar to drag, and volume.
+- Up, down, plus and minus keys repeat while held.
+- Neon Drive has a new look: a skyline with a moon that mirrors in the wet road, detailed cars, street lamps, neon signs, palms and gates, and rain. It stays smooth in heavy traffic.
+- Sky Raid flies over a city at night, with detailed ships, shadows on the roofs and real explosions.
+- Ice Breaker is really made of ice: blocks with a neon circuit frozen inside, armour that cracks, flying splinters, a glowing ball, and an ice cave around it.
+- Weather every 15 minutes on Wi-Fi. Without it, a forecast for seven days, kept in memory, takes over.
+- A Wi-Fi symbol at the top while connected.
+- Turns itself off on battery after 30 minutes with the screen off (a setting), and at 3.4 V to save the battery, with a warning. BOOT silences an alarm.
+- Woken too early for an alarm, it sleeps on in the dark.
+- A painted city with depth, five times of day, rain, a moon, flying cars and six kinds of trains.
+- Two original characters: a cyborg crab and a robot courier in a raincoat. They run and jump, and the courier is a round 3D model that really turns. The courier is there first; Settings has the crab.
+- Eleven more games: Data Drop, Neon Drive, Sky Raid, Echo, Code Breaker, Reversi, Puck Storm, Sudoku, Pixel Code, Power Grid and Blackout.
+- Roof Hopper: rocket boots, and a boost when you tap again in the air.
+- Set the clock by hand or from a phone, without internet.
+- Five tools: city sounds, loudness, tuner, passwords and converter.
+- A 3D coin that is really tossed: heads is the courier, tails the skyline. Its rim carries a code of light, and it floats over a projector.
+- A start-up track: data streams in, a growling bass drops, and the voice says that the Sidedeck is online. The light on the back follows it.
+- Five tabs (Home, Apps, Games, Tools, Signals) with big labelled buttons. Sweep sideways to change tab.
+- A button that turns the picture, for holding the device upright.
+- Calculator, discount, and a tip percentage of your own.
+- Battery page (charge, voltage, time awake, what the last sleep used, estimated time left awake and asleep, seven days of history, and a setting for the battery's size) and System page (temperature, memory, program space, spare storage, saved data, SD card, Wi-Fi, frame rate).
+- The battery icon shows when it is charging.
+- The light on the back: neon glow, flashes with the sounds, music, charging and alerts.
+- Five more games: Cyber Solitaire, Minefield, Neon Merge, Cyber Checkers (also against the computer) and Dots and Boxes.
+- Tools: tip calculator, who pays, dice and coin, scores, light.
+- Signals: Wi-Fi and Bluetooth scanners, tracker finder, Wi-Fi attack warning, and a check of your own network.
+- Cyberpunk look: neon city, new fonts, buttons and screens.
+- Arcade menu with six new games. Neon Rally, Light Trails, Quick Draw and Four in a Row are for two players.
+- Battery level and frame rate at the top of every screen.
+- Living city home screen with clock, alarm, timers, weather, to-dos, voice notes, radio, SD music and a game.
+- Phone setup page over the device's own Wi-Fi or your network.
+- BOOT as the power button, with deep sleep and wake for alarms. Turning off first finishes a recording and says how to wake it. The press that wakes it does nothing else.
+- USB test link in the `dev` build (`tools/deck.py`).
+- Project setup and bring-up screen.
+- Pre-commit and CI check for secrets, personal data and unpinned versions. Licence list in `THIRD_PARTY.md`.
+
+### Changed
+- The Network tool no longer shows a confirmation screen before it starts; it scans the Wi-Fi the device is connected to straight away. Using it, and Capture, responsibly on networks you're authorized to test is now covered in the README rather than nagged about on the device.
+- New devices start with a screen at 60% instead of 90%, which saves battery, and quieter taps and alerts. Your own settings stay as they are.
+- The city gets dark when it gets dark outside. The device works out sunrise and sunset from your city and the date, without internet.
+- Checkers follows the official rule: if you can jump, you must. The pieces that can jump glow, and the pause menu can turn the rule off.
+- Fourteen games have a new look: neon boards on circuitry, glowing pieces with their own signs, sparks and light. Data Worm glides instead of jumping from place to place. They run at 41 to 50 frames a second; Checkers ran at 19.
+- Dice are real 3D dice that are thrown, tumble and settle. The coin spins over a projector.
+- Settings, Battery and System are in clear glass panels. Settings has new sliders and the Wi-Fi state, and light runs through the battery while it charges.
+- Rain, waves, wind and fire in City sounds are real recordings now, joined at random places so that no loop is heard.
+- The home screen glides when it moves: the picture shifts by parts of a dot instead of jumping.
+- A tap on the billboard opens what it shows: the timer, alarm, to-dos, stopwatch, radio and so on. While something rings, that also silences it.
+- Apps, Tools and Games are sorted by what they are for, under headings. Timers, countdown, focus, workout, breathing and city sounds are now in Apps. A page stays where you scrolled it when you come back.
+- Playing cards have two colors, red and dark blue, so you see at once which cards fit.
+- Every tap makes the same click. It used to play the next note of a tune, which sounded as if the keys meant different things.
+- In the settings, Voice took the place of the Battery key. Battery is in Apps, and one tap on the battery at the top.
+- All icons are new: sharp neon lines, drawn for this screen dot by dot. Keys are dark panes with a line of light around them instead of raised ones, and light up when pressed.
+- Twice the room for programs, and a smaller program. Settings and scores stay.
+- The weather on the home screen is a neon sign with a picture, readable against any sky. The clock and date have a dark edge.
+- Glass keys with depth, sharper text and pictures, and a clearer top bar.
+- App pictures stand still and sharp. They rise when a page opens and spring back when pressed.
+- Solitaire has painted cards that glide and flip.
+- The tip calculator starts with one person.
+- New synth sounds for everything the device does, with an alarm melody. They have their own volume, apart from music.
+- The Wi-Fi network list runs to the bottom of the page, so more networks show at once. The key to the channel chart moved to the top, and the chart is bigger.
+- Lists and pages that are too long now scroll.
+
+### Fixed
+- On the battery page, the ~ in front of an estimate looked like a dash, and a long estimate ran into its label.
+- Lying down, the text under the QR code in Passwords ran into the Back key.
+- Capture stops soon after you tap Stop, and skips fewer frames. The screen took nearly all of the processor, so the recording fell behind; now the screen slows down while it records.
+- The screen no longer dims or goes dark the moment the USB cable comes out.
+- A touch report that failed to arrive is read again. Before, touch could stay dead while the picture went on.
+- The touch chip is restarted when it asks for it, which the driver ignored.
+- The first tap after a short pause made no sound, and others did, so the volume seemed to change by itself. The amplifier needs 0.2 seconds to wake: a touch now wakes it, and sounds wait for it.
+- Standing up, the time in Clock ran into its keys.
+- The graph in Loudness stuck out at the cut corners of its frame.
+- In Pixel Code, long number columns ran into the title.
+- Silencing the alarm no longer cancels a running timer, and timers no longer run slow when the screen is busy.
+- The weather often never arrived, and the BOOT button and battery page could stop responding, because drawing left almost no time for them.
+- On battery, a tap could switch the screen off.
+- The Bluetooth scanner could restart the device: a system task had too little stack, or too little fast memory was free.
+- Titles, scores and keys no longer overlap in the top bar, lying down or standing up.
+- The panel's sync signal caused 60,000 interrupts a second. Everything draws faster now.
+- If the display driver ever gets stuck, the device restarts by itself after 3 seconds instead of staying frozen, and saves a crash record.
+- A garbled answer from the touch chip could overwrite memory and restart the device.
+- The display could stop for good after a few minutes, because its interrupt ran on the other processor core. The device then restarted.

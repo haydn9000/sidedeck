@@ -1,0 +1,7 @@
+{
+  "name": "fonts",
+  "version": "1.0.0",
+  "description": "Cyberpunk fonts for LVGL, made by tools/make_fonts.py",
+  "frameworks": "*",
+  "platforms": "espressif32"
+}

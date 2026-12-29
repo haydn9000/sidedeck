@@ -1,0 +1,14 @@
+#!/bin/sh
+# Turn on once per clone: git config core.hooksPath .githooks
+case "$(git config user.email)" in
+  *@users.noreply.github.com) ;;
+  *) echo "Commit email is not a GitHub noreply address, so it would be public."
+     echo "See https://github.com/settings/emails, then: git config user.email <address>"
+     exit 1 ;;
+esac
+for py in python3 python py; do
+  # On Windows, python3 can be a shortcut to the Store that does nothing
+  if "$py" -c "" 2>/dev/null; then exec "$py" scripts/check_repo.py; fi
+done
+echo "Python is needed for scripts/check_repo.py"
+exit 1

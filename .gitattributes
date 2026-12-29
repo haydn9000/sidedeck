@@ -1,0 +1,9 @@
+# Same line endings on every computer
+* text=auto eol=lf
+*.bat text eol=crlf
+*.bmp binary
+*.fzz binary
+*.af binary
+*.afphoto binary
+*.stl binary
+*.3mf binary

@@ -1,0 +1,37 @@
+# Build output
+.pio/
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and personal settings
+.env
+.env.*
+!.env.example
+secrets.*
+!secrets.example.*
+*.pem
+*.key
+.claude/settings.local.json
+
+# Editor and system
+.vscode/*
+!.vscode/extensions.json
+.superpowers/
+.DS_Store
+Thumbs.db
+
+# Factory firmware backup (scripts/flash_backup.py)
+flash_chunks/
+es3c35p_factory.bin
+
+# Local hardware design files
+hardware/
+*.f3d
+*.f3z
+*.step
+*.stp
+*.stl
+*.3mf
+*.gcode
