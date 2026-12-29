@@ -4,7 +4,12 @@ A small cyberpunk city for your desk or the restaurant table, with games, table 
 
 ![Three Sidedeck screens: the city at night, the racing game Neon Drive, and the Signals page](docs/showcase.jpg)
 
-**Status:** early development. See the [roadmap](docs/ROADMAP.md).
+**Status:** beta. Everything described here is built, but not all of it has been fully tested on the real board yet. Still to do before 1.0:
+- Measure real battery life, and check the battery level against a meter
+- Check the tuner against an instrument, and the scanners against a phone
+- A build guide and photos
+
+Not planned for 1.0: Bluetooth connections, updates over Wi-Fi, accounts.
 
 Five tabs along the bottom take you everywhere. Tap one, or sweep sideways. A tap on the billboard opens what it shows. What you never use can be hidden: tap **Hide** in Settings, then go through the tabs.
 

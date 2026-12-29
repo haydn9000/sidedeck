@@ -25,12 +25,11 @@ building is a feature (clock, weather, radio, voice notes, to-dos, games). The l
 - `lib/fonts`: made by `tools/make_fonts.py` and `tools/make_symbols.py`, don't edit by hand. `lib/core`: alarm and game rules, the stored `forecast`, calculator, timers and dates (`timing`), the synth (`synth`), the voice (`speech`), the light on the back (`glow`), charging (`charge`, `battery`). No Arduino or LVGL includes, so it tests on a PC
 - `lib/city`: draws the city, characters, coin, dice (`die`), cards, the ice blocks (`ice`), and the pictures of Neon Drive and Sky Raid (`neon`). No Arduino, so `tools/art/preview.cpp` shows it on a PC. `art/`: the packed pictures, explained in `tools/art/README.md`
 - `lib/board`: vendor display and touch drivers. Don't refactor. Our changes are marked `Sidedeck`
-- `docs/ROADMAP.md`: milestones
 
 ## Rules
 - The project is open source (MIT). Never commit hardware design files. Read `THIRD_PARTY.md` before distributing a binary. Keep the documentation neutral: what is true and how things work.
-- Work on one roadmap milestone at a time, on a branch, with small Conventional Commits (`feat:`, `fix:`, `docs:`).
-- A milestone is done when it builds, tests pass, and the user has confirmed it on the real board. Never claim hardware behaviour you haven't seen.
+- Work on one feature at a time, on a branch, with small Conventional Commits (`feat:`, `fix:`, `docs:`).
+- A feature is done when it builds, tests pass, and the user has confirmed it on the real board. Never claim hardware behaviour you haven't seen.
 
 - Screens must work lying down and standing up: use `width()` and `height()`, never `W` and `H`. Only games that need the width are exempt (`games::turns()`). Use `ui::scroll` or `ui::list` for anything that may not fit.
 - What can be pressed is a `gfx::plate()`: flat, dark, thin neon lines, no bevels or shadows. Icons come from `tools/art/icons.py`; put lines on whole dots, and never store them as JPEG.
@@ -57,7 +56,7 @@ building is a feature (clock, weather, radio, voice notes, to-dos, games). The l
 - Names and packets heard over the air are hostile: parse them in `lib/core/src/airwaves.cpp`, with a test.
 
 ## Hardware facts
-- LVGL is 8.4, not 9. It runs in its own task: call `ui::` or `lv_*` only between `bsp_display_lock(0)` and `bsp_display_unlock()`. Never do so from a BLE callback; pass data through a queue.
+- LVGL 8.4 (not 9) and Arduino core 3.2.0 match the vendor drivers: upgrade them only as separate work. LVGL runs in its own task: call `ui::` or `lv_*` only between `bsp_display_lock(0)` and `bsp_display_unlock()`. Never do so from a BLE callback; pass data through a queue.
 - The display task draws as fast as it can and leaves about 3% of core 1. Long work there (certificates: 2 s alone, minutes beside it) must set `net::busy()`, which slows the screen down. The main loop (priority 2) must stay above `net` (1).
 - Tasks on core 0 that need the display lock must have priority above 5 (gfx's `push`), or they wait forever and block everyone else.
 - gfx's `push` task and the display's SPI interrupt must both stay on core 0. On different cores the driver loses a wake-up and the display stops for good. Only `push` may talk to the panel while it runs.
