@@ -6,6 +6,7 @@
 #include <lamps.h>
 #include <password.h>
 #include <stations.h>
+#include <subnet.h>
 #include <unity.h>
 
 #include <algorithm>
@@ -215,6 +216,34 @@ static void test_dice_settle_on_what_was_drawn()
     }
 }
 
+static void sees(const char* line, uint32_t network, uint32_t from, uint32_t to, uint32_t hosts)
+{
+    Subnet n;
+    TEST_ASSERT_TRUE_MESSAGE(readSubnet(line, n), line);
+    TEST_ASSERT_EQUAL_HEX32_MESSAGE(network, n.network(), line);
+    TEST_ASSERT_EQUAL_HEX32_MESSAGE(from, n.from(), line);
+    TEST_ASSERT_EQUAL_HEX32_MESSAGE(to, n.to(), line);
+    TEST_ASSERT_EQUAL_UINT32_MESSAGE(hosts, n.hosts(), line);
+}
+
+void test_subnets()
+{
+    sees("192.168.1.77/24", 0xC0A80100, 0xC0A80101, 0xC0A801FE, 254);
+    sees("10.20.30.40/20", 0x0A141000, 0x0A141001, 0x0A141FFE, 4094);
+    sees("172.16.5.9/30", 0xAC100508, 0xAC100509, 0xAC10050A, 2);
+    sees("10.0.0.3/31", 0x0A000002, 0x0A000002, 0x0A000003, 2);
+    sees("10.0.0.3/32", 0x0A000003, 0x0A000003, 0x0A000003, 1);
+    sees("1.2.3.4/0", 0, 1, 0xFFFFFFFE, 4294967294u);
+    Subnet n{0x01020304, 9};
+    for (const char* bad : {"", "1.2.3", "1.2.3.256", "1.2.3.4/33", "1.2.3.4/", "1.2.3.4/8x", "1.2.3.4.5", "1..3.4", " 1.2.3.4", "0001.2.3.4", "1.2.3.4/-1"}) TEST_ASSERT_FALSE_MESSAGE(readSubnet(bad, n), bad);
+    TEST_ASSERT_EQUAL_HEX32(0x01020304, n.ip);
+    TEST_ASSERT_TRUE(readSubnet("9.8.7.6", n));
+    TEST_ASSERT_EQUAL(9, n.prefix);
+    char b[16];
+    addressText(b, 0xFFFFFFFF);
+    TEST_ASSERT_EQUAL_STRING("255.255.255.255", b);
+}
+
 int main()
 {
     UNITY_BEGIN();
@@ -229,6 +258,7 @@ int main()
     RUN_TEST(test_soundscapes_play_fade_and_do_not_clip);
     RUN_TEST(test_passwords);
     RUN_TEST(test_units);
+    RUN_TEST(test_subnets);
     RUN_TEST(test_dice_settle_on_what_was_drawn);
     RUN_TEST(test_coin_lands_on_the_side_that_was_drawn);
     return UNITY_END();

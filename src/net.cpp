@@ -450,6 +450,7 @@ void task(void*)
                 Model& m = model::get();
                 m.wifi = up;
                 m.ip = up ? WiFi.localIP().toString().c_str() : "";
+                if (up) m.prefix = __builtin_popcount(static_cast<uint32_t>(WiFi.subnetMask()));
             }
             if (up) {
                 joining = failed = false;

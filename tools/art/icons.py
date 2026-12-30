@@ -674,13 +674,25 @@ def capture(i):  # a frame dropping into storage
     i.line((45, 22), (36, 31), w=3)
 
 
+def subnet(i):  # one network, split in parts
+    i.shape(*cut(24, 10, 48, 26, 5))
+    i.line((36, 27), (36, 37), w=2)
+    i.line((17, 46), (17, 37), (55, 37), (55, 46), w=2)
+    i.shape(*cut(8, 46, 27, 62, 5), c=0)
+    i.shape(*cut(45, 46, 64, 62, 5), c=1)
+    i.box(33, 16, 6, 4)
+    i.box(14, 52, 6, 4)
+    i.box(51, 52, 6, 4, c=1)
+
+
 ICONS = [(clock, YELLOW, CYAN), (weather, WHITE, YELLOW), (radio, CYAN, MAGENTA), (notes, CORAL, CYAN), (board, MAGENTA, CYAN), (settings, "B9C4E6", CYAN), (battery, GREEN, YELLOW), (system, CYAN, MAGENTA),
          (hopper, YELLOW, MAGENTA), (worm, GREEN, MAGENTA), (breaker, CYAN, MAGENTA), (solitaire, MAGENTA, CYAN), (mines, RED, YELLOW), (merge, VIOLET, CYAN), (drop, "8C7CFF", CYAN), (drive, MAGENTA, CYAN),
          (raid, CYAN, MAGENTA), (echo_pads, ORANGE, VIOLET), (code, GREEN, YELLOW), (rally, CYAN, MAGENTA), (trails, MAGENTA, CYAN), (quick, YELLOW, MAGENTA), (four, GREEN, YELLOW), (checkers, CYAN, MAGENTA),
          (dots, YELLOW, CYAN), (reversi, ORANGE, WHITE), (puck, CYAN, MAGENTA), (tip, YELLOW, GREEN), (discount, GREEN, YELLOW), (calc, CYAN, MAGENTA), (pays, MAGENTA, YELLOW), (dice, ORANGE, YELLOW),
          (scores, VIOLET, YELLOW), (light, WHITE, YELLOW), (meter, GREEN, RED), (tuner, YELLOW, CYAN), (scape, BLUE, CYAN), (password, MAGENTA, CYAN), (convert, CYAN, VIOLET), (wifi, CYAN, MAGENTA),
          (bluetooth, VIOLET, CYAN), (tracker, ORANGE, CYAN), (attack, RED, YELLOW), (network, GREEN, CYAN), (sudoku, CYAN, YELLOW), (pixels, MAGENTA, CYAN), (circuit, GREEN, CYAN), (blackout, YELLOW, VIOLET),
-         (timer, YELLOW, MAGENTA), (stopwatch, CYAN, YELLOW), (focus, MAGENTA, CYAN), (workout, ORANGE, YELLOW), (countdown, VIOLET, YELLOW), (breathe, "4CFFD8", BLUE), (house, CYAN, YELLOW), (capture, YELLOW, CYAN)]
+         (timer, YELLOW, MAGENTA), (stopwatch, CYAN, YELLOW), (focus, MAGENTA, CYAN), (workout, ORANGE, YELLOW), (countdown, VIOLET, YELLOW), (breathe, "4CFFD8", BLUE), (house, CYAN, YELLOW), (capture, YELLOW, CYAN),
+         (subnet, CYAN, MAGENTA)]
 
 
 # ---- The bottom bar: 28x20, lines of two dots ----
