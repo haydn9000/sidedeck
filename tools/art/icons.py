@@ -685,6 +685,15 @@ def subnet(i):  # one network, split in parts
     i.box(51, 52, 6, 4, c=1)
 
 
+def cron(i):  # a prompt and a clock
+    i.shape(*cut(8, 12, 60, 54))
+    i.line((17, 23), (25, 31), (17, 39), w=3)
+    i.line((29, 41), (38, 41), w=3)
+    i.ring(52, 50, 12, 3, c=1, glass=True)
+    i.line((52, 50), (52, 43), w=2, c=1)
+    i.line((52, 50), (57, 50), w=2, c=1)
+
+
 ICONS = [(clock, YELLOW, CYAN), (weather, WHITE, YELLOW), (radio, CYAN, MAGENTA), (notes, CORAL, CYAN), (board, MAGENTA, CYAN), (settings, "B9C4E6", CYAN), (battery, GREEN, YELLOW), (system, CYAN, MAGENTA),
          (hopper, YELLOW, MAGENTA), (worm, GREEN, MAGENTA), (breaker, CYAN, MAGENTA), (solitaire, MAGENTA, CYAN), (mines, RED, YELLOW), (merge, VIOLET, CYAN), (drop, "8C7CFF", CYAN), (drive, MAGENTA, CYAN),
          (raid, CYAN, MAGENTA), (echo_pads, ORANGE, VIOLET), (code, GREEN, YELLOW), (rally, CYAN, MAGENTA), (trails, MAGENTA, CYAN), (quick, YELLOW, MAGENTA), (four, GREEN, YELLOW), (checkers, CYAN, MAGENTA),
@@ -692,7 +701,7 @@ ICONS = [(clock, YELLOW, CYAN), (weather, WHITE, YELLOW), (radio, CYAN, MAGENTA)
          (scores, VIOLET, YELLOW), (light, WHITE, YELLOW), (meter, GREEN, RED), (tuner, YELLOW, CYAN), (scape, BLUE, CYAN), (password, MAGENTA, CYAN), (convert, CYAN, VIOLET), (wifi, CYAN, MAGENTA),
          (bluetooth, VIOLET, CYAN), (tracker, ORANGE, CYAN), (attack, RED, YELLOW), (network, GREEN, CYAN), (sudoku, CYAN, YELLOW), (pixels, MAGENTA, CYAN), (circuit, GREEN, CYAN), (blackout, YELLOW, VIOLET),
          (timer, YELLOW, MAGENTA), (stopwatch, CYAN, YELLOW), (focus, MAGENTA, CYAN), (workout, ORANGE, YELLOW), (countdown, VIOLET, YELLOW), (breathe, "4CFFD8", BLUE), (house, CYAN, YELLOW), (capture, YELLOW, CYAN),
-         (subnet, CYAN, MAGENTA)]
+         (subnet, CYAN, MAGENTA), (cron, GREEN, YELLOW)]
 
 
 # ---- The bottom bar: 28x20, lines of two dots ----
