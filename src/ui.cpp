@@ -60,7 +60,7 @@ struct { int id = -1; uint32_t epoch = 0; float in = 0, speed = 0; } sunk;  // t
 float depthOf(int id) { return sunk.id == id && sunk.epoch == epoch ? sunk.in : 0; }
 // Keys that stay as they are get drawn into the page's background once: page() does that, button() keeps the list
 struct Face { int x, y, w, h; uint32_t color; bool enabled; char label[24]; bool is(const Face& o) const { return x == o.x && y == o.y && w == o.w && h == o.h && color == o.color && enabled == o.enabled; } };
-constexpr int FACES = 40;
+constexpr int FACES = 72;
 Face* faces = nullptr;
 int faceCount = 0, facesBefore = 0, faceAge = 0;
 bool facesLaid = false, facesOn = false;  // in the background already; this page called page()

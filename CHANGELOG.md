@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions: [SemVer](https
 ### Added
 - Keyboard: tap the text to put the cursor there, or slide along it. Typing and deleting work at the cursor.
 - Subnet, a new tool: the network, mask, wildcard, address range, broadcast and number of devices of an IPv4 address, with its 32 bits to tap.
+- Cron, a new tool: put a cron line together by tapping, or type one, and see what it means in words and when it runs next. It runs no jobs itself.
 - The Weather page names the source of its data, Open-Meteo.
 - Capture, a new Signals tool: records the Wi-Fi traffic on a chosen channel to the SD card as a `.pcap` you can open in Wireshark. It keeps management and data frames (enough for a WPA handshake), counts the handshake frames it sees, and shows the frame count, size and any frames dropped when the card can't keep up. A **Files** key lists the recordings already on the card with their sizes; pick one and tap Delete to remove it.
 - Network: scans more common ports (web, SSH, mail, printing, remote access, router management) and each open door now shows what is listening behind it (the service banner, e.g. the web or SSH server and its version), not just that the door is open.

@@ -1,6 +1,7 @@
 #include <coin.h>
 #include <die.h>
 #include <convert.h>
+#include <cron.h>
 #include <listen.h>
 #include <scape.h>
 #include <lamps.h>
@@ -244,6 +245,87 @@ void test_subnets()
     TEST_ASSERT_EQUAL_STRING("255.255.255.255", b);
 }
 
+static void says(const char* line, const char* words)
+{
+    Cron c;
+    TEST_ASSERT_EQUAL_MESSAGE(-1, c.read(line), line);
+    TEST_ASSERT_EQUAL_STRING(line, c.line().c_str());
+    TEST_ASSERT_EQUAL_STRING_MESSAGE(words, c.words().c_str(), line);
+}
+
+void test_cron_in_words()
+{
+    says("* * * * *", "Every minute, every day");
+    says("30 7 * * 1-5", "At 07:30, Monday to Friday");
+    says("*/15 2-4 * * 0", "Every 15 minutes, from 02:00 to 04:45, Sunday");
+    says("*/15 2-4 * * 7", "Every 15 minutes, from 02:00 to 04:45, Sunday");
+    says("0 * * * *", "Every hour, on the hour, every day");
+    says("5 */6 * * SAT,sun", "At 00:05, 06:05, 12:05 and 18:05, Saturday and Sunday");
+    says("0 */2 * * *", "On the hour, every 2 hours, every day");
+    says("*/40 * * * *", "At minute 0 and 40 of every hour, every day");
+    says("0 0 1,15 jan-mar *", "At 00:00, on day 1 and 15 of the month, in January to March");
+    says("0 9 13 * 5", "At 09:00, on day 13 of the month, and also every Friday");
+    says("0 9 */2 * 5", "At 09:00, on day 1 to 31 in steps of 2 of the month, but only on Friday");
+}
+
+void test_cron_refuses()
+{
+    Cron c;
+    c.read("1 2 3 4 5");
+    const struct { const char* line; int part; } BAD[] = {{"", 5}, {"* * * *", 5}, {"* * * * * *", 5}, {"60 * * * *", 0}, {"* 24 * * *", 1}, {"* * 0 * *", 2}, {"* * 32 * *", 2}, {"* * * 13 *", 3}, {"* * * * 8", 4},
+        {"5-1 * * * *", 0}, {"*/0 * * * *", 0}, {"1, * * * *", 0}, {",1 * * * *", 0}, {"5/10 * * * *", 0}, {"*5 * * * *", 0}, {"1- * * * *", 0}, {"*/ * * * *", 0}, {"mon * * * *", 0}, {"* * * * mo", 4}, {"* * * * fri-mon", 4}, {"99999999999 * * * *", 0}};
+    for (const auto& b : BAD) TEST_ASSERT_EQUAL_MESSAGE(b.part, c.read(b.line), b.line);
+    TEST_ASSERT_EQUAL_STRING("1 2 3 4 5", c.line().c_str());
+}
+
+void test_cron_from_taps()
+{
+    std::mt19937 r(3);
+    for (int i = 0; i < 20000; ++i) {  // whatever is tapped, the line must mean the same
+        Cron c, d;
+        for (int p = 0; p < Cron::PARTS; ++p) {
+            uint64_t v = (uint64_t{r()} << 32 | r()) & (i % 3 ? (uint64_t{r()} << 32 | r()) & (uint64_t{r()} << 32 | r()) : ~uint64_t{0});
+            if (i % 5 == 0) v = Cron::every(static_cast<Cron::Part>(p), 1 + r() % 12);
+            c.set(static_cast<Cron::Part>(p), v);
+        }
+        TEST_ASSERT_EQUAL_MESSAGE(-1, d.read(c.line()), c.line().c_str());
+        for (int p = 0; p < Cron::PARTS; ++p) TEST_ASSERT_TRUE_MESSAGE(c.values(static_cast<Cron::Part>(p)) == d.values(static_cast<Cron::Part>(p)), c.line().c_str());
+    }
+    Cron c;
+    c.set(Cron::Minute, Cron::every(Cron::Minute, 15));
+    c.set(Cron::Hour, 0x3FE00);
+    c.set(Cron::Weekday, 0x3E);
+    TEST_ASSERT_EQUAL_STRING("*/15 9-17 * * 1-5", c.line().c_str());
+    c.set(Cron::Hour, 0);
+    TEST_ASSERT_EQUAL_STRING("*/15 * * * 1-5", c.line().c_str());
+}
+
+static void runs(const char* line, Cron::Moment t, std::vector<std::string> want)
+{
+    Cron c;
+    TEST_ASSERT_EQUAL(-1, c.read(line));
+    for (const auto& w : want) {
+        char b[64];
+        TEST_ASSERT_TRUE_MESSAGE(c.next(t), line);
+        snprintf(b, sizeof b, "%d-%02d-%02d %02d:%02d", t.year, t.month, t.day, t.hour, t.minute);
+        TEST_ASSERT_EQUAL_STRING_MESSAGE(w.c_str(), b, line);
+    }
+}
+
+void test_cron_next_runs()
+{
+    runs("30 7 * * 1-5", {2026, 12, 30, 7, 30}, {"2026-12-31 07:30", "2027-01-01 07:30", "2027-01-04 07:30"});
+    runs("*/15 23 * * *", {2026, 12, 31, 23, 40}, {"2026-12-31 23:45", "2027-01-01 23:00"});
+    runs("0 0 29 2 *", {2026, 1, 1, 0, 0}, {"2028-02-29 00:00", "2032-02-29 00:00"});
+    runs("0 0 29 2 */7", {2096, 3, 1, 0, 0}, {"2128-02-29 00:00"});  // a Sunday, past the missing one in 2100
+    runs("0 9 13 * 5", {2026, 3, 1, 0, 0}, {"2026-03-06 09:00", "2026-03-13 09:00", "2026-03-20 09:00"});
+    runs("0 9 13 * 1", {2026, 3, 10, 0, 0}, {"2026-03-13 09:00", "2026-03-16 09:00"});  // one of the two is enough
+    Cron c;
+    c.read("0 0 31 2,4 *");
+    Cron::Moment t{2026, 1, 1, 0, 0};
+    TEST_ASSERT_FALSE(c.next(t));
+}
+
 int main()
 {
     UNITY_BEGIN();
@@ -259,6 +341,10 @@ int main()
     RUN_TEST(test_passwords);
     RUN_TEST(test_units);
     RUN_TEST(test_subnets);
+    RUN_TEST(test_cron_in_words);
+    RUN_TEST(test_cron_refuses);
+    RUN_TEST(test_cron_from_taps);
+    RUN_TEST(test_cron_next_runs);
     RUN_TEST(test_dice_settle_on_what_was_drawn);
     RUN_TEST(test_coin_lands_on_the_side_that_was_drawn);
     return UNITY_END();

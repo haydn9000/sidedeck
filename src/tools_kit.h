@@ -20,4 +20,6 @@ void drawBreathe(float dt);
 void stopBreathing();
 void openSubnet();
 void drawSubnet();
+void openCron();
+void drawCron();
 }  // namespace tools
