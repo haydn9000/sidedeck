@@ -61,6 +61,7 @@ struct Model : Tastes {
     std::vector<Occasion> occasions;  // days to count down to
     // place
     std::string city, wifiName, ip, setupPass;
+    int prefix = 24;  // of the network that ip is in
     bool wifi = false, setup = false, metric = true;
     float lat = NAN, lon = NAN;  // of the city, once looked up
     int signal = 0;              // of the Wi-Fi, dBm

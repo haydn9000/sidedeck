@@ -18,4 +18,6 @@ void openCountdown();
 void drawCountdown();
 void drawBreathe(float dt);
 void stopBreathing();
+void openSubnet();
+void drawSubnet();
 }  // namespace tools

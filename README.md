@@ -21,7 +21,7 @@ Five tabs along the bottom take you everywhere. Tap one, or sweep sideways. A ta
 | Home | The city. Its buildings are shortcuts, and the character opens the settings. It is the courier, or the crab if you pick that there |
 | Apps | What you use day to day: clock and alarm, weather, to-dos, voice notes, timers, countdown, focus, radio, city sounds, breathing, workout. At the end the device itself: settings, battery, system, and your lights if you have Home Assistant |
 | Games | 23 games, see below |
-| Tools | What you need for a moment: tip, discount, calculator, converter, who pays, dice, scores, light, passwords, loudness, tuner |
+| Tools | What you need for a moment: tip, discount, calculator, converter, who pays, dice, scores, light, passwords, loudness, tuner, subnets |
 | Signals | A look at the radio waves around you: Wi-Fi, Bluetooth, trackers, attacks, your own network |
 
 At the top of the screen:
@@ -104,6 +104,10 @@ Timer, stopwatch, focus and workout run on while you do something else.
 | Passwords | Makes strong passwords. They are never saved |
 | Loudness | How loud it is around you. The number is an estimate |
 | Tuner | For guitar and other instruments |
+
+| Network and servers | |
+|---|---|
+| Subnet | Type an address, or take the one of your Wi-Fi, and move the border between network and devices. Shows the network, mask, wildcard, first and last address, broadcast and number of devices |
 
 ## Signals
 | Signals | |

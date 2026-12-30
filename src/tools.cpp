@@ -33,6 +33,7 @@ constexpr Info INFO[COUNT] = {{art::TIMER, "Timer", "Any length", YELLOW}, {art:
                               {art::DICE, "Dice", "Or a coin", ORANGE}, {art::SCORES, "Scores", "Keep count", VIOLET}, {art::LIGHT, "Light", "A lamp", 0xFFFFFF},
                               {art::SCAPE, "City sounds", "To sleep or work", 0x4A8CFF}, {art::METER, "Loudness", "Sound meter", GREEN}, {art::TUNER, "Tuner", "For instruments", YELLOW}, {art::PASSWORD, "Passwords", "Hard to guess", MAGENTA}, {art::CONVERT, "Converter", "Units", CYAN},
                               {art::FOCUS, "Focus", "Work and breaks", MAGENTA}, {art::WORKOUT, "Workout", "Train and rest", ORANGE}, {art::COUNTDOWN, "Countdown", "Days until...", VIOLET}, {art::BREATHE, "Breathe", "Calm down", 0x4CFFD8},
+                              {art::SUBNET, "Subnet", "Split a network", CYAN},
                               {art::WIFI, "Wi-Fi", "Networks nearby", CYAN}, {art::BLUETOOTH, "Bluetooth", "Devices nearby", VIOLET}, {art::TRACKER, "Trackers", "Hidden tags", ORANGE},
                               {art::ATTACK, "Attacks", "On Wi-Fi nearby", RED}, {art::NETWORK, "Network", "On your Wi-Fi", GREEN},
                               {art::CAPTURE, "Capture", "Record to SD", YELLOW}};
@@ -399,6 +400,7 @@ void open(int id)
     if (id >= WIFI) signals::open(id == WIFI ? Mode::Wifi : id == ATTACKS ? Mode::Attacks : id == NETWORK ? Mode::Lan : id == CAPTURE ? Mode::Sniff : Mode::Bluetooth, id == TRACKERS);
     if (id == LIGHT) power::torch(true);
     if (id == COUNTDOWN) openCountdown();
+    if (id == SUBNET) openSubnet();
     if (id == METER) openMeter();
     if (id == TUNER) openTuner();
 }
@@ -407,7 +409,7 @@ ui::Tile tile(Id id, const char* section) { return {INFO[id].icon, INFO[id].name
 
 void menu()
 {
-    const ui::Tile all[] = {tile(TIP, "Money and numbers"), tile(OFF), tile(CALC), tile(CONVERT), tile(PAYS, "Around the table"), tile(DICE), tile(SCORES), tile(LIGHT, "Handy"), tile(PASSWORD), tile(METER), tile(TUNER)};
+    const ui::Tile all[] = {tile(TIP, "Money and numbers"), tile(OFF), tile(CALC), tile(CONVERT), tile(PAYS, "Around the table"), tile(DICE), tile(SCORES), tile(LIGHT, "Handy"), tile(PASSWORD), tile(METER), tile(TUNER), tile(SUBNET, "Network and servers")};
     ui::tiles(all, std::size(all));
     ui::bar("TOOLS", GREEN);
 }
@@ -444,6 +446,7 @@ void draw(float dt)
         case TUNER: drawTuner(dt); break;
         case PASSWORD: drawPassword(); break;
         case CONVERT: drawConvert(); break;
+        case SUBNET: drawSubnet(); break;
         default: signals::draw(); break;
     }
 }
