@@ -64,7 +64,8 @@ constexpr int FACES = 40;
 Face* faces = nullptr;
 int faceCount = 0, facesBefore = 0, faceAge = 0;
 bool facesLaid = false, facesOn = false;  // in the background already; this page called page()
-struct { bool on = false, shift = true, signs = false, sure = false; std::string title, text; uint32_t color = 0; size_t most = 0; std::function<void(const std::string&)> done; std::function<void()> erase; } writing;
+struct { bool on = false, shift = true, signs = false, sure = false; std::string title, text; uint32_t color = 0; size_t most = 0; std::function<void(const std::string&)> done; std::function<void()> erase;
+         size_t at = 0; int top = 0, tapX = -1, tapY = -1; } writing;  // at: the cursor, in bytes. top: the first line in sight. tapX: a finger wants the cursor there; tapY -1: on the same line
 bool canTurn() { return screen != Screen::Game || games::turns(); }
 #if SIDEDECK_DEV
 Fake faked;
@@ -1273,9 +1274,9 @@ void keyboard()
     auto put = [](char c) {
         auto& k = writing;
         if (k.text.size() >= k.most) return;
-        k.text += c;
+        k.text.insert(k.at, 1, c);
         k.sure = false;
-        const size_t n = k.text.size();
+        const size_t n = ++k.at;
         k.shift = c == ' ' && n > 1 && strchr(".?!", k.text[n - 2]);  // a new sentence
     };
     for (int r = 0; r < 3; ++r) {
@@ -1288,7 +1289,13 @@ void keyboard()
     }
     const int side = pitch * 3 / 2 - gap, y3 = top + 2 * row, y4 = top + 3 * row, wide = up ? 60 : 88;
     button(x0, y3, side, kh, LV_SYMBOL_UP, k.shift ? YELLOW : 0x5A6A9A, [] { writing.shift = !writing.shift; }, !k.signs);
-    button(right - side, y3, side, kh, LV_SYMBOL_BACKSPACE, TEXT, [] { core::dropLetter(writing.text); writing.sure = false; if (writing.text.empty()) writing.shift = true; });
+    button(right - side, y3, side, kh, LV_SYMBOL_BACKSPACE, TEXT, [] {
+        std::string before = writing.text.substr(0, writing.at);
+        core::dropLetter(before);
+        writing.text = before + writing.text.substr(writing.at);
+        writing.at = before.size();
+        writing.sure = false; if (writing.text.empty()) writing.shift = true;
+    });
     repeats();
     const bool blank = k.text.find_first_not_of(' ') == std::string::npos;
     button(x0, y4, wide, kh, k.signs ? "ABC" : "123", CYAN, [] { writing.signs = !writing.signs; });
@@ -1313,7 +1320,7 @@ void keyboard()
     });
     cutBox(x0, fy, fw, fh, 0x03050C, 200);
     frame(x0, fy, fw, fh, k.color, 200);
-    // Wrapped at the blanks. The last lines are shown, with the cursor after them
+    // Wrapped at the blanks. The lines around the cursor are shown
     const int in = fw - 24, size = textWidth(k.text.c_str(), 24) < in ? 24 : up ? 20 : 18, lh = size + 4, room = (fh - 8) / lh;
     std::vector<std::string> lines(1);
     for (size_t at = 0; at < k.text.size();) {
@@ -1323,9 +1330,35 @@ void keyboard()
         lines.back() += word;
         at = end;
     }
-    const int first = std::max<int>(0, lines.size() - room), ty = fy + (up ? 8 : std::max(4, (fh - static_cast<int>(lines.size() - first) * lh) / 2));
-    for (int i = first; i < static_cast<int>(lines.size()); ++i) text(lines[i].c_str(), x0 + 10, ty + (i - first) * lh, size, TEXT, Align::Left, in + 8);
-    if (fmodf(t, 1) < .6f) box(std::min(x0 + 11 + textWidth(lines.back().c_str(), size), x0 + fw - 6), ty + (static_cast<int>(lines.size()) - 1 - first) * lh, 2, size, k.color);
+    const int count = lines.size(), most = std::max(0, count - room), shown = std::min(count, room), ty = fy + (up ? 8 : std::max(4, (fh - shown * lh) / 2));
+    int mine = 0;  // the cursor's line, and where that begins
+    size_t begin = 0;
+    auto find = [&] { for (mine = 0, begin = 0; mine + 1 < count && begin + lines[mine].size() <= k.at; ++mine) begin += lines[mine].size(); };
+    find();
+    if (k.tapX >= 0) {
+        if (k.tapY >= 0) {
+            const int in = std::clamp((k.tapY - ty) / lh, 0, shown - 1);
+            mine = std::min(k.top + in, count - 1);
+            if (!in && k.top) --k.top;  // at the edge there is more to see
+            else if (in == room - 1 && k.top < most) ++k.top;
+        }
+        begin = 0;
+        for (int i = 0; i < mine; ++i) begin += lines[i].size();
+        const std::string& line = lines[mine];
+        int nearest = 9999;
+        for (size_t i = 0; i < line.size() + (mine + 1 == count); ++i) {  // the blank at the end of a line belongs to the next one
+            if ((line[i] & 0xC0) == 0x80) continue;  // inside a letter
+            const int far = abs(x0 + 11 + textWidth(line.substr(0, i).c_str(), size) - k.tapX);
+            if (far < nearest) { nearest = far; k.at = begin + i; }
+        }
+        k.tapX = k.tapY = -1;
+        find();
+    }
+    k.top = std::clamp(std::clamp(k.top, mine - room + 1, mine), 0, most);
+    for (int i = k.top; i < k.top + shown; ++i) text(lines[i].c_str(), x0 + 10, ty + (i - k.top) * lh, size, TEXT, Align::Left, in + 8);
+    if (held || fmodf(t, 1) < .6f) box(std::min(x0 + 11 + textWidth(k.text.substr(begin, k.at - begin).c_str(), size), x0 + fw - 6), ty + (mine - k.top) * lh, 2, size, k.color);
+    hit(x0, fy, fw, fh, [] { writing.tapX = heldAt.x; writing.tapY = heldAt.y; });
+    hits.back().drag = [](int x) { if (writing.tapX < 0) writing.tapX = std::max(x, 0); };  // sliding on stays on that line
 }
 
 // ---- Loop ----
@@ -1496,9 +1529,10 @@ void open(Screen s)
     ++epoch;
 }
 
-void type(const char* title, uint32_t color, const std::string& text, size_t most, std::function<void(const std::string&)> done, std::function<void()> erase)
+void type(const char* title, uint32_t color, const std::string& text, size_t most, std::function<void(const std::string&)> done, std::function<void()> erase, bool signs)
 {
-    writing = {true, text.empty(), false, false, title, text, color, std::max(most, text.size()), std::move(done), std::move(erase)};
+    writing = {true, text.empty(), signs, false, title, text, color, std::max(most, text.size()), std::move(done), std::move(erase)};
+    writing.at = writing.text.size();
     ++epoch;
 }
 

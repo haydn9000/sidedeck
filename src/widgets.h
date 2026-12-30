@@ -30,8 +30,8 @@ void panel(int x, int y, int w, int h, const char* name, uint32_t color);  // gl
 void resetTastes();  // back to the defaults. Wi-Fi, city, alarm, to-dos, favorites and scores stay
 void slider(int x, int y, int w, const char* label, int percent, uint32_t color, std::function<void(int)> set);
 void qr(const char* s, int cx, int cy, int size);  // for a phone's camera
-// A page with a keyboard, on top of the open one. done gets the text, without blanks around it and never empty. erase: a key to delete what it is about
-void type(const char* title, uint32_t color, const std::string& text, size_t most, std::function<void(const std::string&)> done, std::function<void()> erase = nullptr);
+// A page with a keyboard, on top of the open one. done gets the text, without blanks around it and never empty. erase: a key to delete what it is about. signs: begins with digits and signs
+void type(const char* title, uint32_t color, const std::string& text, size_t most, std::function<void(const std::string&)> done, std::function<void()> erase = nullptr, bool signs = false);
 struct Finger { int x, y; };
 int fingers(Finger (&out)[5]);  // how many are on the panel right now
 // The light on the back follows the open page: bar() sets its color, a page may ask for more
