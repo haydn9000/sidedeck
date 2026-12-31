@@ -48,7 +48,7 @@ building is a feature (clock, weather, radio, voice notes, to-dos, games). The l
 - What it says is in `art/voice.bin`, made by `tools/sound/voice.py`; the order there is `core::Line`. `audio::say()` returns false when the voice is off: play a tone then. `dev` has `say N` and `startup`.
 - Where things go: Apps is for day-to-day use and the device itself, Tools for one quick job, Signals for radio waves. A `Tile` with a `section` starts a new heading; keep sections at four where possible, so the rows fill up.
 - A page of tiles goes through `ui::tiles()`, which also lets people hide them. `Model::hidden` and `Model::pins` hold `core::markOf()` of a name: renaming a tile shows it again. Settings can't be hidden.
-- Typing: `ui::type()` puts a keyboard over the open page. `ui::repeats()` after a `button()` lets it repeat while held.
+- Typing: `ui::type()` puts a keyboard over the open page. What it does to the text is in `core/editor.h`, tested. `ui::repeats()` after a `button()` lets it repeat while held.
 - A timer that must go on behind other pages lives in `Model`, is stepped in `think()` (`ui.cpp`) with real milliseconds, and belongs in `busy` (`power.cpp`), or the device falls asleep.
 - A sound is a line in `lib/core/src/synth.cpp`, and its flash a case in `glow.cpp`. The light must never flash more than three times a second; `test_senses` checks it.
 

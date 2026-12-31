@@ -1,6 +1,7 @@
 #include "ui.h"
 
 #include <Arduino.h>
+#include <editor.h>
 #include <alarm.h>
 #include <extra/libs/qrcode/qrcodegen.h>
 #include <lv_port.h>
@@ -64,8 +65,8 @@ constexpr int FACES = 72;
 Face* faces = nullptr;
 int faceCount = 0, facesBefore = 0, faceAge = 0;
 bool facesLaid = false, facesOn = false;  // in the background already; this page called page()
-struct { bool on = false, shift = true, signs = false, sure = false; std::string title, text; uint32_t color = 0; size_t most = 0; std::function<void(const std::string&)> done; std::function<void()> erase;
-         size_t at = 0; int top = 0, tapX = -1, tapY = -1; } writing;  // at: the cursor, in bytes. top: the first line in sight. tapX: a finger wants the cursor there; tapY -1: on the same line
+struct { bool on = false, shift = true, signs = false, sure = false; std::string title; core::Editor edit; uint32_t color = 0; size_t most = 0; std::function<void(const std::string&)> done; std::function<void()> erase;
+         int top = 0, tapX = -1, tapY = -1, downX = 0; bool slides = false, twice = false; uint32_t tapped = 0; } writing;  // top: the first line in sight. tapX: a finger wants the cursor there; tapY -1: on the same line. twice: tapped again, for the word
 bool canTurn() { return screen != Screen::Game || games::turns(); }
 #if SIDEDECK_DEV
 Fake faked;
@@ -1273,11 +1274,10 @@ void keyboard()
     const int pitch = up ? 31 : 47, gap = up ? 2 : 3, kh = up ? 54 : 50, row = kh + 5, top = h - 4 * row + 1, x0 = (w - 10 * pitch + gap) / 2, right = x0 + 10 * pitch - gap;
     auto put = [](char c) {
         auto& k = writing;
-        if (k.text.size() >= k.most) return;
-        k.text.insert(k.at, 1, c);
+        if (!k.edit.put(c, k.most)) return;
         k.sure = false;
-        const size_t n = ++k.at;
-        k.shift = c == ' ' && n > 1 && strchr(".?!", k.text[n - 2]);  // a new sentence
+        const size_t n = k.edit.at();
+        k.shift = c == ' ' && n > 1 && strchr(".?!", k.edit.text()[n - 2]);  // a new sentence
     };
     for (int r = 0; r < 3; ++r) {
         const char* s = (k.signs ? SIGNS : LETTERS)[r];
@@ -1290,28 +1290,34 @@ void keyboard()
     const int side = pitch * 3 / 2 - gap, y3 = top + 2 * row, y4 = top + 3 * row, wide = up ? 60 : 88;
     button(x0, y3, side, kh, LV_SYMBOL_UP, k.shift ? YELLOW : 0x5A6A9A, [] { writing.shift = !writing.shift; }, !k.signs);
     button(right - side, y3, side, kh, LV_SYMBOL_BACKSPACE, TEXT, [] {
-        std::string before = writing.text.substr(0, writing.at);
-        core::dropLetter(before);
-        writing.text = before + writing.text.substr(writing.at);
-        writing.at = before.size();
-        writing.sure = false; if (writing.text.empty()) writing.shift = true;
+        writing.edit.erase();
+        writing.sure = false;
+        if (writing.edit.text().empty()) writing.shift = true;
     });
     repeats();
-    const bool blank = k.text.find_first_not_of(' ') == std::string::npos;
+    const std::string& all = k.edit.text();
+    const bool blank = all.find_first_not_of(' ') == std::string::npos;
     button(x0, y4, wide, kh, k.signs ? "ABC" : "123", CYAN, [] { writing.signs = !writing.signs; });
     button(x0 + wide + gap, y4, pitch - gap, kh, ",", CYAN, [=] { put(','); });
     button(x0 + wide + gap + pitch, y4, right - x0 - 2 * wide - 2 * pitch - gap, kh, up ? "Space" : "Space bar", TEXT, [=] { put(' '); });
     button(right - wide - pitch, y4, pitch - gap, kh, ".", CYAN, [=] { put('.'); });
     button(right - wide, y4, wide, kh, "Save", 0x39FF88, [] {
-        const size_t a = writing.text.find_first_not_of(' '), b = writing.text.find_last_not_of(' ');
-        const std::string s = writing.text.substr(a, b - a + 1);
+        const std::string& all = writing.edit.text();
+        const size_t a = all.find_first_not_of(' '), b = all.find_last_not_of(' ');
+        std::string s = all.substr(a, b - a + 1);
+        s.erase(std::unique(s.begin(), s.end(), [](char x, char y) { return x == ' ' && y == ' '; }), s.end());  // where a word was taken out
         const auto done = std::move(writing.done);
         writing.on = false;
         ++epoch;
         done(s);
     }, !blank);
-    const int fy = 38, fh = top - fy - 6, fw = k.erase ? w - 2 * x0 - 56 : w - 2 * x0;
-    if (k.erase) button(right - 50, fy, 50, std::min(fh, 50), k.sure ? LV_SYMBOL_OK : LV_SYMBOL_TRASH, k.sure ? RED : TEXT, [] {
+    const int fy = 38, fh = top - fy - 6, side2 = k.erase && !up ? 112 : 56, fw = w - 2 * x0 - side2;
+    // Beside the text: everything at once, or back when that went wrong
+    button(right - 50, fy, 50, std::min(fh, 50), k.edit.undoes() ? "Undo" : "All", k.edit.undoes() ? YELLOW : CYAN, [] {
+        if (writing.edit.undoes()) { writing.edit.undo(); writing.shift = false; } else writing.edit.all();
+        writing.sure = false;
+    }, k.edit.undoes() || !all.empty());
+    if (k.erase) button(up ? right - 50 : right - 106, up ? fy + 56 : fy, 50, std::min(fh, 50), k.sure ? LV_SYMBOL_OK : LV_SYMBOL_TRASH, k.sure ? RED : TEXT, [] {
         if (!writing.sure) { writing.sure = true; return; }
         const auto erase = std::move(writing.erase);
         writing.on = false;
@@ -1321,11 +1327,11 @@ void keyboard()
     cutBox(x0, fy, fw, fh, 0x03050C, 200);
     frame(x0, fy, fw, fh, k.color, 200);
     // Wrapped at the blanks. The lines around the cursor are shown
-    const int in = fw - 24, size = textWidth(k.text.c_str(), 24) < in ? 24 : up ? 20 : 18, lh = size + 4, room = (fh - 8) / lh;
+    const int in = fw - 24, size = textWidth(all.c_str(), 24) < in ? 24 : up ? 20 : 18, lh = size + 4, room = (fh - 8) / lh;
     std::vector<std::string> lines(1);
-    for (size_t at = 0; at < k.text.size();) {
-        const size_t end = std::min(k.text.find(' ', at), k.text.size() - 1) + 1;
-        const std::string word = k.text.substr(at, end - at);
+    for (size_t at = 0; at < all.size();) {
+        const size_t end = std::min(all.find(' ', at), all.size() - 1) + 1;
+        const std::string word = all.substr(at, end - at);
         if (!lines.back().empty() && textWidth((lines.back() + word).c_str(), size) > in) lines.emplace_back();
         lines.back() += word;
         at = end;
@@ -1333,7 +1339,7 @@ void keyboard()
     const int count = lines.size(), most = std::max(0, count - room), shown = std::min(count, room), ty = fy + (up ? 8 : std::max(4, (fh - shown * lh) / 2));
     int mine = 0;  // the cursor's line, and where that begins
     size_t begin = 0;
-    auto find = [&] { for (mine = 0, begin = 0; mine + 1 < count && begin + lines[mine].size() <= k.at; ++mine) begin += lines[mine].size(); };
+    auto find = [&] { for (mine = 0, begin = 0; mine + 1 < count && begin + lines[mine].size() <= k.edit.at(); ++mine) begin += lines[mine].size(); };
     find();
     if (k.tapX >= 0) {
         if (k.tapY >= 0) {
@@ -1346,19 +1352,47 @@ void keyboard()
         for (int i = 0; i < mine; ++i) begin += lines[i].size();
         const std::string& line = lines[mine];
         int nearest = 9999;
+        size_t at = 0;
         for (size_t i = 0; i < line.size() + (mine + 1 == count); ++i) {  // the blank at the end of a line belongs to the next one
             if ((line[i] & 0xC0) == 0x80) continue;  // inside a letter
             const int far = abs(x0 + 11 + textWidth(line.substr(0, i).c_str(), size) - k.tapX);
-            if (far < nearest) { nearest = far; k.at = begin + i; }
+            if (far < nearest) { nearest = far; at = begin + i; }
         }
+        k.edit.place(at, k.twice);
         k.tapX = k.tapY = -1;
         find();
     }
     k.top = std::clamp(std::clamp(k.top, mine - room + 1, mine), 0, most);
-    for (int i = k.top; i < k.top + shown; ++i) text(lines[i].c_str(), x0 + 10, ty + (i - k.top) * lh, size, TEXT, Align::Left, in + 8);
-    if (held || fmodf(t, 1) < .6f) box(std::min(x0 + 11 + textWidth(k.text.substr(begin, k.at - begin).c_str(), size), x0 + fw - 6), ty + (mine - k.top) * lh, 2, size, k.color);
-    hit(x0, fy, fw, fh, [] { writing.tapX = heldAt.x; writing.tapY = heldAt.y; });
-    hits.back().drag = [](int x) { if (writing.tapX < 0) writing.tapX = std::max(x, 0); };  // sliding on stays on that line
+    for (int i = k.top; i < k.top + shown; ++i) {
+        const std::string& line = lines[i];
+        const int y = ty + (i - k.top) * lh;
+        size_t start = 0;
+        for (int j = 0; j < i; ++j) start += lines[j].size();
+        const size_t a = std::max(k.edit.from(), start), b = std::min(k.edit.to(), start + line.size());
+        if (a < b) {
+            const int x = x0 + 10 + textWidth(line.substr(0, a - start).c_str(), size);
+            box(x, y - 1, std::min(x0 + 10 + textWidth(line.substr(0, b - start).c_str(), size), x0 + fw - 4) - x, lh - 1, k.color, 120);
+        }
+        text(line.c_str(), x0 + 10, y, size, TEXT, Align::Left, in + 8);
+    }
+    if (!k.edit.selected() && (held || fmodf(t, 1) < .6f)) box(std::min(x0 + 11 + textWidth(all.substr(begin, k.edit.at() - begin).c_str(), size), x0 + fw - 6), ty + (mine - k.top) * lh, 2, size, k.color);
+    hit(x0, fy, fw, fh, [] {
+        auto& k = writing;
+        const uint32_t ms = millis();
+        k.twice = !k.twice && ms - k.tapped < 450 && abs(heldAt.x - k.downX) < 30;
+        k.tapped = ms;
+        k.downX = heldAt.x;
+        k.slides = false;
+        if (k.twice) k.edit.word();  // where the first tap put the cursor: the lines may have moved since
+        else { k.tapX = heldAt.x; k.tapY = heldAt.y; }
+    });
+    hits.back().drag = [](int x) {  // sliding on moves the cursor, or the end of what is selected. It stays on that line
+        auto& k = writing;
+        if (!k.slides && abs(x - k.downX) < 10) return;
+        if (!k.slides && k.twice && x < k.downX) k.edit.turn();
+        k.slides = true;
+        if (k.tapX < 0) k.tapX = std::max(x, 0);
+    };
 }
 
 // ---- Loop ----
@@ -1532,7 +1566,6 @@ void open(Screen s)
 void type(const char* title, uint32_t color, const std::string& text, size_t most, std::function<void(const std::string&)> done, std::function<void()> erase, bool signs)
 {
     writing = {true, text.empty(), signs, false, title, text, color, std::max(most, text.size()), std::move(done), std::move(erase)};
-    writing.at = writing.text.size();
     ++epoch;
 }
 
@@ -1551,7 +1584,7 @@ void touch(int x, int y, bool down)
 {
     if (!power::ready()) return;
     toView(x, y);
-    if (down && held && writing.on && abs(x - heldAt.x) + abs(y - heldAt.y) > 30) held = false;  // too far for one finger: the next one is down already
+    if (down && held && writing.on && !(pressed >= 0 && pressed < static_cast<int>(hits.size()) && hits[pressed].drag) && abs(x - heldAt.x) + abs(y - heldAt.y) > 30) held = false;  // too far for one finger: the next one is down already
     if (down) heldAt = {x, y};
     if (down && !held) {
         held = true;
