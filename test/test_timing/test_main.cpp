@@ -1,4 +1,5 @@
 #include <sun.h>
+#include <editor.h>
 #include <timing.h>
 #include <unity.h>
 
@@ -122,9 +123,60 @@ void test_the_sky_is_dark_when_it_is_dark_outside()
     for (const Sun s : {winter, Sun{4 * 60, 22 * 60}, Sun{}}) for (int m = 1; m < 1440; ++m) TEST_ASSERT_TRUE(skyHour(m, s) > skyHour(m - 1, s));
 }
 
+void test_writing()
+{
+    Editor e("buy red milk");
+    e.place(5);
+    e.word();
+    TEST_ASSERT_EQUAL(4, e.from());
+    TEST_ASSERT_EQUAL(7, e.to());
+    e.put('2', 12);  // full, but it takes the place of a word
+    TEST_ASSERT_EQUAL_STRING("buy 2 milk", e.text().c_str());
+    TEST_ASSERT_EQUAL(5, e.at());
+    TEST_ASSERT_TRUE(e.undoes());
+    e.undo();
+    TEST_ASSERT_EQUAL_STRING("buy red milk", e.text().c_str());
+    TEST_ASSERT_FALSE(e.undoes());
+    TEST_ASSERT_FALSE(e.put('x', 12));
+    e.word();  // behind the last one
+    e.erase();
+    TEST_ASSERT_EQUAL_STRING("buy red ", e.text().c_str());
+    e.all();
+    e.all();
+    TEST_ASSERT_FALSE(e.selected());
+    e.all();
+    e.erase();
+    TEST_ASSERT_TRUE(e.text().empty());
+    e.erase();  // nothing left: the way back stays
+    e.all();
+    e.word();
+    TEST_ASSERT_FALSE(e.selected());
+    e.undo();
+    TEST_ASSERT_EQUAL_STRING("buy red ", e.text().c_str());
+    e.place(3);
+    e.erase();
+    e.put('n', 20);
+    TEST_ASSERT_EQUAL_STRING("bun red ", e.text().c_str());
+    TEST_ASSERT_FALSE(e.undoes());
+    e.place(1);
+    e.word();
+    e.turn();
+    e.place(5, true);  // slid on, from the word's end
+    TEST_ASSERT_EQUAL(3, e.from());
+    TEST_ASSERT_EQUAL(5, e.to());
+    e.place(99);
+    TEST_ASSERT_EQUAL(8, e.at());
+    Editor u("a\xC3\xA9z");
+    u.place(3);
+    u.erase();
+    TEST_ASSERT_EQUAL_STRING("az", u.text().c_str());
+    TEST_ASSERT_EQUAL(1, u.at());
+}
+
 int main()
 {
     UNITY_BEGIN();
+    RUN_TEST(test_writing);
     RUN_TEST(test_stopwatch_adds_up_over_stops);
     RUN_TEST(test_laps_newest_first_and_the_oldest_go);
     RUN_TEST(test_rounds_run_through_to_the_end);

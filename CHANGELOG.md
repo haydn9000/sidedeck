@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions: [SemVer](https
 
 ## [Unreleased]
 ### Added
-- Keyboard: tap the text to put the cursor there, or slide along it. Typing and deleting work at the cursor.
+- Keyboard: tap the text to put the cursor there, or slide along it. Typing and deleting work at the cursor. Tap a word twice to select it and slide on for more, or select everything with **All**. What was selected and then deleted or replaced comes back with **Undo**.
 - Subnet, a new tool: the network, mask, wildcard, address range, broadcast and number of devices of an IPv4 address, with its 32 bits to tap.
 - Cron, a new tool: put a cron line together by tapping, or type one, and see what it means in words and when it runs next. It runs no jobs itself.
 - The Weather page names the source of its data, Open-Meteo.

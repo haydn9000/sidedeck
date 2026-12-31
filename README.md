@@ -128,7 +128,7 @@ The first four only listen: they never connect, jam or fake anything, so use the
 Both touch other people's devices or traffic, so run them only on a network you own or are authorized to test; elsewhere that can be against the law. That responsibility is yours. Trackers can stay quiet for a while or change their address, so an empty list is no proof.
 
 ## To-do list and voice notes
-Tap **Add** in the to-do list and type on the screen. Tap the text above the keyboard to put the cursor there, or slide along it. The pencil changes or deletes an entry, and a tap ticks it off. **Phone** opens a page to type on your phone or computer instead. The list holds 40 things.
+Tap **Add** in the to-do list and type on the screen. Tap the text above the keyboard to put the cursor there, or slide along it. Tap a word twice to select it, and slide on to select more; **All** selects everything. Then delete it or type over it. **Undo** brings it back, until you change something else. The pencil changes or deletes an entry, and a tap ticks it off. **Phone** opens a page to type on your phone or computer instead. The list holds 40 things.
 
 Tap a voice note to play it, with pause, ten seconds back or forward, a bar to drag, and its volume.
 
